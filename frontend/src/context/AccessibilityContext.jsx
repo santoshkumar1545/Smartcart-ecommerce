@@ -91,9 +91,25 @@ export function AccessibilityProvider({ children }) {
   const [liveAnnouncement, setLiveAnnouncement] = useState('');
   const [voiceSearchTrigger, setVoiceSearchTrigger] = useState(0);
   const lastSpokenRef = useRef({ text: '', at: 0 });
+  const lastHoveredElRef = useRef(null);
+  const hoverTimerRef = useRef(null);
   const isFirstMount = useRef(true);
 
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+      const onVoices = () => window.speechSynthesis.getVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', onVoices);
+      return () => window.speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
+    }
+    return undefined;
+  }, []);
+
   const stopSpeaking = useCallback(() => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
     if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.cancel();
@@ -112,7 +128,7 @@ export function AccessibilityProvider({ children }) {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
       const now = Date.now();
-      if (lastSpokenRef.current.text === text && now - lastSpokenRef.current.at < 700) {
+      if (lastSpokenRef.current.text === text && now - lastSpokenRef.current.at < 550) {
         return;
       }
       lastSpokenRef.current = { text, at: now };
@@ -122,7 +138,8 @@ export function AccessibilityProvider({ children }) {
           window.speechSynthesis.cancel();
         }
         const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = 1.02;
+        utterance.volume = 1.0;
+        utterance.rate = 1.0;
         utterance.pitch = 1.0;
         utterance.lang = 'en-IN';
         const voices = window.speechSynthesis.getVoices();
@@ -171,38 +188,95 @@ export function AccessibilityProvider({ children }) {
     speak(info.speech, { interrupt: true });
   }, [location.pathname, speak]);
 
-  // Announce focused controls for keyboard / blind navigation
+  // Shared accessible element describer + focus & cursor-hover speech narration
   useEffect(() => {
-    if (!voiceEnabled) return;
+    if (!voiceEnabled) return undefined;
 
-    const handleFocusIn = (e) => {
-      const el = e.target;
-      if (!el || !(el instanceof HTMLElement)) return;
+    const describeInteractiveElement = (el) => {
+      if (!el || !(el instanceof HTMLElement)) return '';
+      if (el.dataset.noSpeak === 'true' || el.closest('[data-no-speak="true"]')) return '';
+
       const tag = el.tagName.toLowerCase();
-      if (!['button', 'a', 'input', 'select', 'textarea'].includes(tag)) return;
-      if (el.dataset.noSpeak === 'true') return;
-
-      const label =
+      let label =
+        el.getAttribute('data-voice-label') ||
         el.getAttribute('aria-label') ||
-        el.getAttribute('title') ||
-        (tag === 'input' || tag === 'textarea' ? el.getAttribute('placeholder') : '') ||
-        el.innerText?.replace(/\s+/g, ' ').trim();
+        el.getAttribute('title');
 
-      if (!label) return;
-      const truncated = label.length > 110 ? `${label.slice(0, 110)}` : label;
+      if (!label && (tag === 'input' || tag === 'textarea')) {
+        label = el.getAttribute('placeholder') || el.getAttribute('name') || '';
+      }
+      if (!label && tag === 'select') {
+        const selected = el.options?.[el.selectedIndex]?.text || '';
+        label = selected ? `Option ${selected}` : '';
+      }
+      if (!label) {
+        label = el.innerText?.replace(/\s+/g, ' ').trim() || '';
+      }
+      if (!label) return '';
+
+      const truncated = label.length > 130 ? label.slice(0, 130) : label;
       const roleWord =
         tag === 'a'
           ? 'link'
-          : tag === 'button'
+          : tag === 'button' || el.getAttribute('role') === 'button'
           ? 'button'
           : tag === 'select'
           ? 'dropdown'
-          : 'input';
-      speak(`${truncated}, ${roleWord}`, { interrupt: true });
+          : tag === 'input' || tag === 'textarea'
+          ? 'input field'
+          : 'option';
+      return `${truncated}, ${roleWord}`;
+    };
+
+    const INTERACTIVE_SELECTOR =
+      'button, a, input, select, textarea, [role="button"], [role="tab"], [data-voice-label]';
+
+    const handleFocusIn = (e) => {
+      const target = e.target instanceof HTMLElement ? e.target.closest(INTERACTIVE_SELECTOR) : null;
+      const phrase = describeInteractiveElement(target);
+      if (phrase) {
+        speak(phrase, { interrupt: true });
+      }
+    };
+
+    const handleMouseOver = (e) => {
+      const target =
+        e.target instanceof HTMLElement ? e.target.closest(INTERACTIVE_SELECTOR) : null;
+
+      if (!target) {
+        lastHoveredElRef.current = null;
+        if (hoverTimerRef.current) {
+          clearTimeout(hoverTimerRef.current);
+          hoverTimerRef.current = null;
+        }
+        return;
+      }
+
+      if (lastHoveredElRef.current === target) return;
+      lastHoveredElRef.current = target;
+
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+      }
+
+      hoverTimerRef.current = setTimeout(() => {
+        const phrase = describeInteractiveElement(target);
+        if (phrase) {
+          speak(phrase, { interrupt: true });
+        }
+      }, 130);
     };
 
     document.addEventListener('focusin', handleFocusIn);
-    return () => document.removeEventListener('focusin', handleFocusIn);
+    document.addEventListener('mouseover', handleMouseOver);
+    return () => {
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('mouseover', handleMouseOver);
+      if (hoverTimerRef.current) {
+        clearTimeout(hoverTimerRef.current);
+        hoverTimerRef.current = null;
+      }
+    };
   }, [voiceEnabled, speak]);
 
   // Global accessibility keyboard shortcuts: Alt+V (voice toggle), Alt+M (mic search), Alt+S (focus search)

@@ -49,7 +49,11 @@ export default function ProductCard({ product }) {
       transition={{ duration: 0.2 }}
       className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-soft transition-shadow hover:shadow-elevated"
     >
-      <Link to={`/products/${product.id}`} className="relative aspect-[4/3] overflow-hidden bg-slate-100">
+      <Link
+        to={`/products/${product.id}`}
+        aria-label={`${product.name} by ${product.brand}, price ${Math.round(product.effective_price)} rupees`}
+        className="relative aspect-[4/3] overflow-hidden bg-slate-100"
+      >
         <img
           src={resolveImageUrl(product.primary_image)}
           alt={product.name}

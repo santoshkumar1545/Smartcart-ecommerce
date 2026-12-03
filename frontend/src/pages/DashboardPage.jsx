@@ -171,6 +171,7 @@ export default function DashboardPage() {
               <Link
                 key={cat.id}
                 to={`/catalog?category=${cat.slug}`}
+                aria-label={`Browse ${cat.name} category`}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-soft transition hover:-translate-y-1 hover:border-brand-500 hover:shadow-elevated"
               >
                 <div className="aspect-[16/10] overflow-hidden rounded-xl bg-slate-100">

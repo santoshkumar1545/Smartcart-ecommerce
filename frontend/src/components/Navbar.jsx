@@ -62,7 +62,11 @@ export default function Navbar() {
       </a>
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {/* Brand */}
-        <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+        <Link
+          to="/"
+          aria-label="SmartCart Home Dashboard"
+          className="flex items-center gap-2.5 shrink-0 group"
+        >
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-900 text-white shadow-sm transition-transform group-hover:scale-105">
             <Sparkles className="h-5 w-5 text-brand-100" />
           </div>
@@ -118,6 +122,7 @@ export default function Navbar() {
           </Link>
           <Link
             to="/smart-bundle"
+            aria-label="Smart Kit bundle builder"
             className="hidden rounded-full bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-800 transition hover:bg-brand-100 xl:inline-flex"
           >
             Smart Kit
