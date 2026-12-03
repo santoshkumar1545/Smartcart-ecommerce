@@ -44,7 +44,10 @@ services:
         source: /*
         destination: /index.html
     envVars:
-      - key: VITE_API_BASE_URL
-        value: https://smartcart-api.onrender.com/api/v1
+      - key: VITE_API_HOST
+        fromService:
+          type: web
+          name: smartcart-api
+          property: host
       - key: VITE_GOOGLE_CLIENT_ID
         sync: false

@@ -8,7 +8,7 @@ import {
   Tag,
   TrendingUp,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/client';
 import ProductCard from '../components/ProductCard';
@@ -53,22 +53,30 @@ export default function DashboardPage() {
   const { isAuthenticated, user } = useAuth();
   const [feed, setFeed] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  useEffect(() => {
-    let active = true;
+  const loadDashboard = useCallback(() => {
     setLoading(true);
+    setLoadError('');
     api
       .get('/products/dashboard')
       .then(({ data }) => {
-        if (active) setFeed(data);
+        setFeed(data);
+      })
+      .catch((err) => {
+        setLoadError(
+          err.response?.data?.detail ||
+            'Unable to reach the SmartCart backend API. If hosted on Render free tier, the backend may be waking up—please retry in a few seconds.'
+        );
       })
       .finally(() => {
-        if (active) setLoading(false);
+        setLoading(false);
       });
-    return () => {
-      active = false;
-    };
-  }, [isAuthenticated, user?.is_profile_completed]);
+  }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard, isAuthenticated, user?.is_profile_completed]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-14 px-4 py-8 sm:px-6 lg:px-8">
@@ -186,6 +194,18 @@ export default function DashboardPage() {
           {Array.from({ length: 8 }).map((_, idx) => (
             <SkeletonCard key={idx} />
           ))}
+        </div>
+      ) : loadError ? (
+        <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-8 text-center dark:border-amber-700/40 dark:bg-amber-950/30">
+          <h3 className="font-display text-xl font-bold text-ink">Connecting to SmartCart API</h3>
+          <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{loadError}</p>
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="mt-5 rounded-full bg-brand-900 px-6 py-2.5 text-sm font-bold text-white hover:bg-brand-700"
+          >
+            Retry Loading Products
+          </button>
         </div>
       ) : (
         <>
