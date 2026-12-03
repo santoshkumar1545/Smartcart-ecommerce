@@ -1,5 +1,7 @@
 # SmartCart — Personalized Smart E-Commerce Platform
 
+**Live Website:** [https://smartcart-web-1orx.onrender.com/](https://smartcart-web-1orx.onrender.com/)
+
 SmartCart is a full-stack, personalized e-commerce platform built with **React (Vite + Tailwind CSS + Framer Motion)**, **FastAPI**, **SQLAlchemy 2.0 + Alembic**, **PostgreSQL**, **JWT + Google OAuth 2.0**, **Razorpay (Test Mode)**, **ReportLab PDF Invoices**, and **SMTP Transactional Emails**.
 
 ---
