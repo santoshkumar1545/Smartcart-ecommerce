@@ -4,16 +4,20 @@ function resolveApiBaseUrl() {
   const explicit = import.meta.env.VITE_API_BASE_URL;
   const host = import.meta.env.VITE_API_HOST;
   if (host && (!explicit || explicit.includes('smartcart-api.onrender.com'))) {
-    return `https://${host.replace(/^https?:\/\//, '').replace(/\/+$/, '')}/api/v1`;
+    let cleanHost = host.replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    if (!cleanHost.includes('.')) {
+      cleanHost = `${cleanHost}.onrender.com`;
+    }
+    return `https://${cleanHost}/api/v1`;
   }
   return explicit || 'http://localhost:8000/api/v1';
 }
 
-const API_BASE_URL = resolveApiBaseUrl();
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 65000,
 });
 
 api.interceptors.request.use((config) => {

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../api/client';
+import api, { API_BASE_URL } from '../api/client';
 import ProductCard from '../components/ProductCard';
 import SearchBar from '../components/SearchBar';
 import SkeletonCard from '../components/SkeletonCard';
@@ -199,6 +199,7 @@ export default function DashboardPage() {
         <div className="rounded-3xl border border-amber-200 bg-amber-50/70 p-8 text-center dark:border-amber-700/40 dark:bg-amber-950/30">
           <h3 className="font-display text-xl font-bold text-ink">Connecting to SmartCart API</h3>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-600">{loadError}</p>
+          <p className="mt-2 font-mono text-xs text-slate-500">API target: {API_BASE_URL}</p>
           <button
             type="button"
             onClick={loadDashboard}
