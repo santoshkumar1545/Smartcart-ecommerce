@@ -1,0 +1,121 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-canvas: 250 249 246;
+    --color-surface: 255 255 255;
+    --color-ink: 15 23 42;
+    --color-ink-muted: 71 85 105;
+  }
+
+  .dark {
+    --color-canvas: 9 14 26;
+    --color-surface: 17 24 39;
+    --color-ink: 241 245 249;
+    --color-ink-muted: 148 163 184;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: rgb(var(--color-canvas));
+    color: rgb(var(--color-ink));
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, .font-display {
+    font-family: 'Fraunces', Georgia, serif;
+  }
+}
+
+/* Cohesive dark-theme surface, border, and form overrides across all pages */
+.dark .bg-white {
+  background-color: #111827 !important;
+}
+.dark .bg-white\/90,
+.dark .bg-white\/95 {
+  background-color: rgba(17, 24, 39, 0.92) !important;
+}
+.dark .bg-slate-50,
+.dark .bg-slate-50\/60,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/80 {
+  background-color: #1A2438 !important;
+}
+.dark .bg-slate-100,
+.dark .bg-slate-100\/70 {
+  background-color: #1E293B !important;
+}
+.dark .bg-slate-200 {
+  background-color: #334155 !important;
+}
+.dark .border-slate-100,
+.dark .border-slate-200,
+.dark .border-slate-200\/80,
+.dark .border-slate-300,
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1E293B !important;
+}
+.dark .text-slate-700,
+.dark .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+.dark .text-slate-500,
+.dark .text-slate-400 {
+  color: #94A3B8 !important;
+}
+.dark .text-brand-900 {
+  color: #6EE7B7 !important;
+}
+.dark .text-brand-800,
+.dark .text-brand-700 {
+  color: #34D399 !important;
+}
+.dark .bg-brand-50,
+.dark .bg-brand-50\/60,
+.dark .bg-brand-50\/70 {
+  background-color: rgba(6, 78, 59, 0.35) !important;
+}
+.dark .border-brand-200 {
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.dark .bg-brand-900 {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+}
+.dark .bg-brand-900 .text-brand-100,
+.dark .bg-brand-900 .text-white {
+  color: #FFFFFF !important;
+}
+.dark .bg-ink {
+  background-color: #059669 !important;
+  color: #FFFFFF !important;
+}
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-slate-100:hover {
+  background-color: #1F2A40 !important;
+}
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0F172A;
+  color: #F1F5F9;
+  border-color: #334155;
+}
+.dark input.bg-transparent {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748B;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

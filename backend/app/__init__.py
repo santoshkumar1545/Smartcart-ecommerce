@@ -1,0 +1,1 @@
+"""SmartCart Backend Application Package."""

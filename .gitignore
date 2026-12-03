@@ -1,0 +1,32 @@
+# Environment & Secrets (NEVER commit .env files)
+.env
+backend/.env
+frontend/.env
+
+# Local Databases
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+backend/.venv/
+.pytest_cache/
+
+# Generated Runtime Storage
+backend/invoices/*.pdf
+backend/uploads/prod_*
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
