@@ -2,6 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import List
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -59,10 +60,20 @@ class Settings(BaseSettings):
     STANDARD_SHIPPING_FEE: float = 79.0
     TAX_RATE: float = 0.18  # 18% GST
 
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        if isinstance(value, str):
+            if value.startswith("postgres://"):
+                return "postgresql+psycopg://" + value[len("postgres://") :]
+            if value.startswith("postgresql://"):
+                return "postgresql+psycopg://" + value[len("postgresql://") :]
+        return value
+
     @property
     def cors_origins(self) -> List[str]:
-        origins = [
-            self.FRONTEND_URL.rstrip("/"),
+        configured = [u.strip().rstrip("/") for u in self.FRONTEND_URL.split(",") if u.strip()]
+        origins = configured + [
             "http://localhost:5173",
             "http://127.0.0.1:5173",
             "http://localhost:3000",
